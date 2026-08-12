@@ -1,0 +1,150 @@
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "TestMenu"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- =========================
+-- NÚT ON/OFF MENU
+-- =========================
+
+local toggle = Instance.new("TextButton")
+toggle.Size = UDim2.fromOffset(70, 32)
+toggle.Position = UDim2.fromOffset(15, 15)
+toggle.Text = "MENU"
+toggle.TextSize = 14
+toggle.Parent = gui
+
+-- =========================
+-- MENU
+-- =========================
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(260, 300)
+frame.Position = UDim2.new(0.5, -130, 0.5, -150)
+frame.Parent = gui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.Text = "TEST MENU"
+title.TextSize = 20
+title.Parent = frame
+
+-- =========================
+-- SPEED
+-- =========================
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(1, -30, 0, 40)
+speedBox.Position = UDim2.fromOffset(15, 50)
+speedBox.PlaceholderText = "Speed"
+speedBox.Text = "16"
+speedBox.TextSize = 16
+speedBox.Parent = frame
+
+local speedButton = Instance.new("TextButton")
+speedButton.Size = UDim2.new(1, -30, 0, 40)
+speedButton.Position = UDim2.fromOffset(15, 95)
+speedButton.Text = "APPLY SPEED"
+speedButton.Parent = frame
+
+speedButton.MouseButton1Click:Connect(function()
+	local speed = tonumber(speedBox.Text)
+
+	if speed and humanoid then
+		humanoid.WalkSpeed = speed
+	end
+end)
+
+-- =========================
+-- RAGDOLL ON/OFF
+-- =========================
+
+local ragdollButton = Instance.new("TextButton")
+ragdollButton.Size = UDim2.new(1, -30, 0, 40)
+ragdollButton.Position = UDim2.fromOffset(15, 140)
+ragdollButton.Text = "RAGDOLL: OFF"
+ragdollButton.Parent = frame
+
+local ragdollEnabled = false
+
+ragdollButton.MouseButton1Click:Connect(function()
+	ragdollEnabled = not ragdollEnabled
+
+	if humanoid then
+		humanoid.PlatformStand = ragdollEnabled
+	end
+
+	ragdollButton.Text = ragdollEnabled
+		and "RAGDOLL: ON"
+		or "RAGDOLL: OFF"
+end)
+
+-- =========================
+-- RESET
+-- =========================
+
+local resetButton = Instance.new("TextButton")
+resetButton.Size = UDim2.new(1, -30, 0, 40)
+resetButton.Position = UDim2.fromOffset(15, 185)
+resetButton.Text = "RESET"
+resetButton.Parent = frame
+
+resetButton.MouseButton1Click:Connect(function()
+	if humanoid then
+		humanoid.Health = 0
+	end
+end)
+
+-- =========================
+-- SKIP CHẠM ON/OFF
+-- =========================
+
+local skipButton = Instance.new("TextButton")
+skipButton.Size = UDim2.new(1, -30, 0, 40)
+skipButton.Position = UDim2.fromOffset(15, 235)
+skipButton.Text = "SKIP CHẠM: OFF"
+skipButton.Parent = frame
+
+local instantInteractEnabled = false
+
+skipButton.MouseButton1Click:Connect(function()
+	instantInteractEnabled = not instantInteractEnabled
+
+	skipButton.Text = instantInteractEnabled
+		and "SKIP CHẠM: ON"
+		or "SKIP CHẠM: OFF"
+end)
+
+ProximityPromptService.PromptButtonHoldBegan:Connect(function(prompt, triggeringPlayer)
+	if instantInteractEnabled and triggeringPlayer == player then
+		if fireproximityprompt then
+			fireproximityprompt(prompt)
+		end
+	end
+end)
+
+-- =========================
+-- NÚT MỞ / ĐÓNG MENU
+-- =========================
+
+toggle.MouseButton1Click:Connect(function()
+	frame.Visible = not frame.Visible
+end)
+
+-- =========================
+-- CẬP NHẬT NHÂN VẬT
+-- =========================
+
+player.CharacterAdded:Connect(function(char)
+	character = char
+	humanoid = char:WaitForChild("Humanoid")
+	ragdollEnabled = false
+	ragdollButton.Text = "RAGDOLL: OFF"
+end)
